@@ -15,7 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 
 public class GlowFeature<T extends LivingEntity, M extends BipedEntityModel<T>> extends FeatureRenderer<T, M> {
-    private static final int FRAMES = 24;
+    private static final int FRAMES = 72;
     private final BipedEntityModel<T> inner;
     private final BipedEntityModel<T> outer;
 

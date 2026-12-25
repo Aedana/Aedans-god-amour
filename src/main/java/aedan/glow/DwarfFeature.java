@@ -8,7 +8,6 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
@@ -188,21 +187,20 @@ public class DwarfFeature<T extends LivingEntity, M extends BipedEntityModel<T>>
                        float headYaw, float headPitch) {
         if (entity.isInvisible()) return;
         BipedEntityModel<T> m = getContextModel();
-        VertexConsumer out = providers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE));
-        if (wears(entity, EquipmentSlot.HEAD, Items.NETHERITE_HELMET)) draw(matrices, out, light, m.head, "head");
+        if (wears(entity, EquipmentSlot.HEAD, Items.NETHERITE_HELMET)) draw(matrices, providers, light, m.head, "head", entity, EquipmentSlot.HEAD, time);
         if (wears(entity, EquipmentSlot.CHEST, Items.NETHERITE_CHESTPLATE)) {
-            draw(matrices, out, light, m.body, "body");
-            draw(matrices, out, light, m.rightArm, "rightArm");
-            draw(matrices, out, light, m.leftArm, "leftArm");
+            draw(matrices, providers, light, m.body, "body", entity, EquipmentSlot.CHEST, time);
+            draw(matrices, providers, light, m.rightArm, "rightArm", entity, EquipmentSlot.CHEST, time);
+            draw(matrices, providers, light, m.leftArm, "leftArm", entity, EquipmentSlot.CHEST, time);
         }
         if (wears(entity, EquipmentSlot.LEGS, Items.NETHERITE_LEGGINGS)) {
-            draw(matrices, out, light, m.body, "belt");
-            draw(matrices, out, light, m.rightLeg, "rightLeg");
-            draw(matrices, out, light, m.leftLeg, "leftLeg");
+            draw(matrices, providers, light, m.body, "belt", entity, EquipmentSlot.LEGS, time);
+            draw(matrices, providers, light, m.rightLeg, "rightLeg", entity, EquipmentSlot.LEGS, time);
+            draw(matrices, providers, light, m.leftLeg, "leftLeg", entity, EquipmentSlot.LEGS, time);
         }
         if (wears(entity, EquipmentSlot.FEET, Items.NETHERITE_BOOTS)) {
-            draw(matrices, out, light, m.rightLeg, "rightBoot");
-            draw(matrices, out, light, m.leftLeg, "leftBoot");
+            draw(matrices, providers, light, m.rightLeg, "rightBoot", entity, EquipmentSlot.FEET, time);
+            draw(matrices, providers, light, m.leftLeg, "leftBoot", entity, EquipmentSlot.FEET, time);
         }
     }
 
@@ -210,10 +208,19 @@ public class DwarfFeature<T extends LivingEntity, M extends BipedEntityModel<T>>
         return entity.getEquippedStack(slot).isOf(item);
     }
 
-    private void draw(MatrixStack matrices, VertexConsumer out, int light, ModelPart bone, String name) {
+    private void draw(MatrixStack matrices, VertexConsumerProvider providers, int light, ModelPart bone,
+                      String name, LivingEntity entity, EquipmentSlot slot, float time) {
         matrices.push();
         bone.rotate(matrices);
-        root.getChild(name).render(matrices, out, light, OverlayTexture.DEFAULT_UV);
+        ModelPart part = root.getChild(name);
+        part.render(matrices, providers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE)),
+                light, OverlayTexture.DEFAULT_UV);
+        if (entity.getEquippedStack(slot).hasGlint()) {
+            int frame = (int) (time / 2.0F) % 72;
+            Identifier glow = new Identifier("aedanglow", String.format("textures/dwarfglow/g_%02d.png", frame));
+            part.render(matrices, providers.getBuffer(RenderLayer.getEyes(glow)),
+                    0xF000F0, OverlayTexture.DEFAULT_UV);
+        }
         matrices.pop();
     }
 }
