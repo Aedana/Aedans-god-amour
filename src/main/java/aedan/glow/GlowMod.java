@@ -15,6 +15,7 @@ public class GlowMod implements ClientModInitializer {
     static final EntityModelLayer INNER = new EntityModelLayer(new Identifier("aedanglow", "inner"), "main");
     static final EntityModelLayer AURA_NEAR = new EntityModelLayer(new Identifier("aedanglow", "aura_near"), "main");
     static final EntityModelLayer AURA_FAR = new EntityModelLayer(new Identifier("aedanglow", "aura_far"), "main");
+    static final EntityModelLayer HORNS = new EntityModelLayer(new Identifier("aedanglow", "horns"), "main");
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -28,6 +29,8 @@ public class GlowMod implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(AURA_FAR,
                 () -> TexturedModelData.of(BipedEntityModel.getModelData(new Dilation(3.0F), 0.0F), 64, 32));
 
+        EntityModelLayerRegistry.registerModelLayer(HORNS, DwarfFeature::model);
+
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer.getModel() instanceof BipedEntityModel) {
                 helper.register(new GlowFeature(renderer,
@@ -36,6 +39,7 @@ public class GlowMod implements ClientModInitializer {
                 helper.register(new AuraFeature(renderer,
                         new BipedEntityModel(context.getPart(AURA_NEAR)),
                         new BipedEntityModel(context.getPart(AURA_FAR))));
+                helper.register(new DwarfFeature(renderer, context.getPart(HORNS)));
             }
         });
     }
